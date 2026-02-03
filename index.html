@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI生态模拟系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            max-width: 1600px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .canvas-section {
+            flex: 0 0 1200px;
+            min-width: 1200px;
+        }
+        
+        canvas {
+            border: 3px solid #333;
+            border-radius: 10px;
+            background: #f5f5dc;
+            cursor: pointer;
+            display: block;
+        }
+        
+        .control-panel {
+            width: 300px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .stats {
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .stat-label {
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .carnivore { color: #ff4444; }
+        .herbivore { color: #4444ff; }
+        .plant { color: #44aa44; }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-start {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-start:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+        
+        .btn-pause {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .btn-pause:hover {
+            background: #e68900;
+        }
+        
+        .btn-reset {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-reset:hover {
+            background: #da190b;
+        }
+        
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .speed-control {
+            margin: 15px 0;
+        }
+        
+        .speed-control label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 AI生态模拟系统</h1>
+        
+        <div class="main-content">
+            <div class="canvas-section">
+                <canvas id="ecosystem" width="1200" height="800"></canvas>
+            </div>
+            
+            <div class="control-panel">
+                <div class="stats">
+                    <h3 style="margin-bottom: 15px; color: #333;">实时数据</h3>
+                    
+                    <div class="stat-item">
+                        <span class="stat-label">🐯 老虎</span>
+                        <span class="stat-value carnivore" id="carnivoreCount">0</span>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <span class="stat-label">🐰 兔子</span>
+                        <span class="stat-value herbivore" id="herbivoreCount">0</span>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <span class="stat-label">🌳 树木</span>
+                        <span class="stat-value plant" id="plantCount">0</span>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <span class="stat-label">⏱️ 时间步</span>
+                        <span class="stat-value" id="timeStep">0</span>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn-start" id="startBtn" onclick="startSimulation()">▶️ 开始模拟</button>
+                    <button class="btn-pause" id="pauseBtn" onclick="pauseSimulation()">⏸️ 暂停</button>
+                    <button class="btn-reset" onclick="resetSimulation()">🔄 重置</button>
+                    <button class="btn-pause" onclick="clearTracking()" style="margin-top: 10px;">❌ 取消追踪</button>
+                </div>
+                
+                <div style="background: #fff3cd; padding: 10px; border-radius: 8px; margin: 10px 0; font-size: 12px;">
+                    <strong>📹 视频剪辑模式</strong><br>
+                    <span style="color: #856404;">
+                    ⏸️ 暂停后点击任意动物<br>
+                    💎 被选中的会发光（青色圆环）<br>
+                    📊 头顶显示实时数据<br>
+                    ❌ 点击"取消追踪"解除
+                    </span>
+                </div>
+                
+                <div class="speed-control">
+                    <label>模拟速度: <span id="speedValue">3步/秒</span></label>
+                    <input type="range" id="speedSlider" min="1" max="10" value="3" 
+                           oninput="updateSpeed(this.value)">
+                </div>
+                
+                <div class="settings" style="margin-top: 20px; background: white; padding: 15px; border-radius: 8px;">
+                    <h4 style="margin-bottom: 10px; color: #333;">初始数量设置</h4>
+                    
+                    <div style="margin: 10px 0;">
+                        <label style="display: block; margin-bottom: 5px; color: #555;">🐯 老虎数量: <span id="tigerValue">3</span></label>
+                        <input type="range" id="tigerSlider" min="1" max="999" value="3" 
+                               oninput="updateSetting('tiger', this.value)" style="width: 100%;">
+                    </div>
+                    
+                    <div style="margin: 10px 0;">
+                        <label style="display: block; margin-bottom: 5px; color: #555;">🐰 兔子数量: <span id="rabbitValue">30</span></label>
+                        <input type="range" id="rabbitSlider" min="5" max="9999" value="30" 
+                               oninput="updateSetting('rabbit', this.value)" style="width: 100%;">
+                    </div>
+                    
+                    <div style="margin: 10px 0;">
+                        <label style="display: block; margin-bottom: 5px; color: #555;">🌳 树木数量: <span id="treeValue">50</span></label>
+                        <input type="range" id="treeSlider" min="0" max="9999" value="50" 
+                               oninput="updateSetting('tree', this.value)" style="width: 100%;">
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <h4 style="margin-bottom: 10px; color: #333;">图例说明</h4>
+                    <div class="legend-item">
+                        <span style="font-size: 20px; margin-right: 10px;">🐯</span>
+                        <span>老虎（血500，6下杀兔）</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 20px; margin-right: 10px;">🐰</span>
+                        <span>兔子（血300，10只围攻）</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 20px; margin-right: 10px;">🌳</span>
+                        <span>树木（兔+10血，吃3棵繁殖）</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 20px; margin-right: 10px;">💀</span>
+                        <span>尸体（虎+30血，吃3个繁殖）</span>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                        <div>🟢 绿条 = 血量 | 🟠 橙条 = 饥饿度</div>
+                        <div>💛 黄光 = 逃跑 | ❤️ 红光 = 围攻 | 🧡 橙光 = 冲刺</div>
+                        <div>⚡ 受击减速70% | 饿<30%优先找食物</div>
+                        <div>🔥 饥饿值耗尽后每步-10血</div>
+                        <div>🌱 尸体腐烂→10棵树（生态循环）</div>
+                        <div>老虎: 500步满饥饿 / 5000步寿终</div>
+                        <div>兔子: 200步满饥饿 / 8000步寿终</div>
+                        <div>尸体: 10000步后腐烂</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="ecosystem.js"></script>
+</body>
+</html>
